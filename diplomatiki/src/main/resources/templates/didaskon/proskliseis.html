@@ -2,72 +2,136 @@
 <html lang="el" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Πρόσκληση Τριμελούς</title>
+    <title>Προσκλήσεις Τριμελούς & Αποστολή</title>
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 </head>
 <body class="bg-gray-50 p-6 font-sans">
-<div class="max-w-xl mx-auto bg-white p-6 rounded-2xl shadow space-y-4">
-    <h1 class="text-2xl font-bold mb-4 text-center">📨 Αποστολή Πρόσκλησης</h1>
+<div class="max-w-5xl mx-auto space-y-6">
 
-    <!-- Μηνύματα σφάλματος / επιτυχίας -->
+    <!-- Μηνύματα -->
     <div th:if="${param.error}" class="p-3 rounded text-sm bg-red-100 text-red-800">
-        <span th:switch="${param.error}">
-            <span th:case="'alreadyInvited'">Ο καθηγητής έχει ήδη προσκληθεί γι' αυτή τη διπλωματική με τον ίδιο ρόλο.</span>
-            <span th:case="'invalidRole'">Ο ρόλος που επιλέξατε δεν είναι έγκυρος.</span>
-            <span th:case="*">Παρουσιάστηκε σφάλμα κατά την αποστολή της πρόσκλησης.</span>
-        </span>
+    <span th:switch="${param.error}">
+      <span th:case="'missing'">Λείπουν στοιχεία φόρμας.</span>
+      <span th:case="'alreadyInvited'">Ο καθηγητής έχει ήδη προσκληθεί γι' αυτή τη διπλωματική με τον ίδιο ρόλο.</span>
+      <span th:case="'invalidRole'">Ο ρόλος που επιλέξατε δεν είναι έγκυρος.</span>
+      <span th:case="*">Παρουσιάστηκε σφάλμα.</span>
+    </span>
     </div>
-    <div th:if="${param.success}" class="p-3 rounded text-sm bg-green-100 text-green-800">
-        Η πρόσκληση στάλθηκε επιτυχώς.
+    <div th:if="${param.success}" class="p-3 rounded text-sm bg-green-100 text-green-800">Η πρόσκληση στάλθηκε επιτυχώς.</div>
+    <div th:if="${param.accepted}" class="p-3 rounded text-sm bg-green-100 text-green-800">Η πρόσκληση έγινε αποδεκτή.</div>
+    <div th:if="${param.rejected}" class="p-3 rounded text-sm bg-yellow-100 text-yellow-800">Η πρόσκληση απορρίφθηκε.</div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+        <!-- ΦΟΡΜΑ ΑΠΟΣΤΟΛΗΣ -->
+        <div class="bg-white p-6 rounded-2xl shadow">
+            <h2 class="text-2xl font-bold mb-4 text-center">📨 Αποστολή Πρόσκλησης</h2>
+
+            <form method="post" th:action="@{/didaskon/proskliseis}" class="space-y-4">
+                <div th:if="${_csrf != null}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                </div>
+
+                <!-- Δικές μου διπλωματικές -->
+                <div>
+                    <label class="block font-medium text-sm mb-1" for="thesisId">Θέμα Διπλωματικής</label>
+                    <select id="thesisId" name="thesisId" required class="w-full border p-2 rounded">
+                        <option value="" disabled selected>-- Επιλέξτε Διπλωματική --</option>
+                        <option th:each="thesis : ${theses}"
+                                th:value="${thesis.id}"
+                                th:text="${(thesis.topic != null ? thesis.topic.title : 'Άγνωστο θέμα') + ' — ' + (thesis.student != null ? thesis.student.fullName : 'Χωρίς φοιτητή')}">
+                        </option>
+                    </select>
+                    <p th:if="${#lists.isEmpty(theses)}" class="text-sm text-gray-500 mt-1">
+                        Δεν υπάρχουν δικές σας διπλωματικές για πρόσκληση.
+                    </p>
+                </div>
+
+                <!-- Καθηγητής (όχι ο εαυτός μου) -->
+                <div>
+                    <label class="block font-medium text-sm mb-1" for="professorId">Καθηγητής για Πρόσκληση</label>
+                    <select id="professorId" name="professorId" required class="w-full border p-2 rounded">
+                        <option value="" disabled selected>-- Επιλέξτε Καθηγητή --</option>
+                        <option th:each="prof : ${professors}"
+                                th:if="${prof.id != myProfessorId}"
+                                th:value="${prof.id}"
+                                th:text="${prof.fullName != null ? prof.fullName : (prof.user != null ? prof.user.fullName : 'Άγνωστος')}">
+                        </option>
+                    </select>
+                    <p th:if="${#lists.isEmpty(professors)}" class="text-sm text-gray-500 mt-1">
+                        Δεν υπάρχουν διαθέσιμοι καθηγητές.
+                    </p>
+                </div>
+
+                <!-- Ρόλος -->
+                <div>
+                    <label class="block font-medium text-sm mb-1" for="role">Ρόλος στην Επιτροπή</label>
+                    <select id="role" name="role" required class="w-full border p-2 rounded">
+                        <option value="" disabled selected>-- Επιλέξτε Ρόλο --</option>
+                        <option value="member">Μέλος</option>
+                        <option value="supervisor">Επιβλέπων</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full">
+                    Αποστολή Πρόσκλησης
+                </button>
+            </form>
+        </div>
+
+        <!-- ΕΚΚΡΕΜΕΙΣ ΠΡΟΣΚΛΗΣΕΙΣ -->
+        <div class="bg-white p-6 rounded-2xl shadow">
+            <h2 class="text-2xl font-bold mb-4 text-center">🔔 Εκκρεμείς Προσκλήσεις</h2>
+
+            <!-- Προς εμένα -->
+            <div class="mb-6">
+                <h3 class="font-semibold mb-2">Προς εμένα</h3>
+                <div th:if="${#lists.isEmpty(incomingInvites)}" class="text-sm text-gray-500">Καμία εκκρεμής πρόσκληση.</div>
+
+                <div th:each="cm : ${incomingInvites}" class="border rounded p-3 mb-2 flex items-center justify-between">
+                    <div class="text-sm">
+                        <div class="font-medium"
+                             th:text="${cm.thesis != null && cm.thesis.topic != null ? cm.thesis.topic.title : 'Άγνωστο θέμα'}">Θέμα</div>
+                        <div th:text="${'Από: ' + (cm.thesis != null && cm.thesis.topic != null && cm.thesis.topic.professor != null ? cm.thesis.topic.professor.fullName : '-')}"></div>
+                        <div th:text="${'Ρόλος: ' + cm.role}"></div>
+                        <div class="text-gray-500" th:text="${'Ημ/νία: ' + (cm.invitationDate != null ? cm.invitationDate : '-')}"></div>
+                    </div>
+                    <div>
+                        <form th:action="@{/didaskon/proskliseis/accept}" method="post" class="inline">
+                            <input type="hidden" name="committeeId" th:value="${cm.id}"/>
+                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="px-3 py-1 rounded bg-green-600 text-white text-sm">Αποδοχή</button>
+                        </form>
+                        <form th:action="@{/didaskon/proskliseis/reject}" method="post" class="inline ml-2">
+                            <input type="hidden" name="committeeId" th:value="${cm.id}"/>
+                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button class="px-3 py-1 rounded bg-red-500 text-white text-sm">Απόρριψη</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Που έχω στείλει -->
+            <div>
+                <h3 class="font-semibold mb-2">Που έχω στείλει</h3>
+                <div th:if="${#lists.isEmpty(outgoingInvites)}" class="text-sm text-gray-500">Καμία εκκρεμής πρόσκληση που έχετε στείλει.</div>
+
+                <div th:each="cm : ${outgoingInvites}" class="border rounded p-3 mb-2 text-sm">
+                    <div>
+            <span class="font-medium"
+                  th:text="${cm.thesis != null && cm.thesis.topic != null ? cm.thesis.topic.title : 'Θέμα'}"></span>
+                        <span> → </span>
+                        <span th:text="${cm.professor != null ? cm.professor.fullName : 'Καθηγητής'}"></span>
+                    </div>
+                    <div th:text="${'Ρόλος: ' + cm.role}"></div>
+                    <div class="text-gray-500" th:text="${'Στάλθηκε: ' + (cm.invitationDate != null ? cm.invitationDate : '-')}"></div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <form method="post" th:action="@{/didaskon/prosklisi}">
-        <div th:if="${_csrf != null}">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        </div>
-
-        <div class="mb-4">
-            <label class="block font-medium text-sm mb-1" for="thesisId">Θέμα Διπλωματικής</label>
-            <select id="thesisId" name="thesisId" required class="w-full border p-2 rounded">
-                <option value="" disabled selected>-- Επιλέξτε Διπλωματική --</option>
-                <option th:each="thesis : ${theses}"
-                        th:value="${thesis.id != null ? thesis.id : thesis.thesisId}"
-                        th:text="${(thesis.topic != null ? thesis.topic.title : 'Άγνωστο θέμα') + ' - ' + (thesis.student != null ? thesis.student.fullName : 'Άγνωστος φοιτητής')}">
-                </option>
-            </select>
-            <p th:if="${#lists.isEmpty(theses)}" class="text-sm text-gray-500 mt-1">
-                Δεν υπάρχουν εγγεγραμμένες διπλωματικές προς πρόσκληση.
-            </p>
-        </div>
-
-        <div class="mb-4">
-            <label class="block font-medium text-sm mb-1" for="professorId">Καθηγητής για Πρόσκληση</label>
-            <select id="professorId" name="professorId" required class="w-full border p-2 rounded">
-                <option value="" disabled selected>-- Επιλέξτε Καθηγητή --</option>
-                <option th:each="prof : ${professors}"
-                        th:value="${prof.id != null ? prof.id : prof.professorId}"
-                        th:text="${prof.fullName != null ? prof.fullName : (prof.user != null ? prof.user.fullName : 'Άγνωστος')}">
-                </option>
-            </select>
-            <p th:if="${#lists.isEmpty(professors)}" class="text-sm text-gray-500 mt-1">
-                Δεν υπάρχουν διαθέσιμοι καθηγητές.
-            </p>
-        </div>
-
-        <div class="mb-4">
-            <label class="block font-medium text-sm mb-1" for="role">Ρόλος στην Επιτροπή</label>
-            <select id="role" name="role" required class="w-full border p-2 rounded">
-                <option value="" disabled selected>-- Επιλέξτε Ρόλο --</option>
-                <option value="member">Μέλος</option>
-                <option value="supervisor">Επιβλέπων</option>
-            </select>
-        </div>
-
-        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full">
-            Αποστολή Πρόσκλησης
-        </button>
-    </form>
 </div>
 </body>
 </html>

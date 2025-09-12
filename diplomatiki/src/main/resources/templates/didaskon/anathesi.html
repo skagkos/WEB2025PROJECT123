@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="el" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Ανάθεση Θέματος σε Φοιτητή - Διδάσκων</title>
@@ -14,21 +14,29 @@
     <!-- Φόρμα Ανάθεσης -->
     <div class="bg-white p-6 rounded-2xl shadow mb-8">
         <h2 class="text-xl font-semibold mb-4">➕ Ανάθεση Ελεύθερου Θέματος</h2>
-        <form action="#" method="POST" class="space-y-4">
+
+        <form th:action="@{/didaskon/anathesi}" method="post" class="space-y-4">
+            <input type="hidden" th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
             <!-- Αναζήτηση φοιτητή -->
-            <div>
+            <div class="relative">
                 <label class="block mb-1 font-medium">Αναζήτηση Φοιτητή (ΑΜ ή Ονοματεπώνυμο):</label>
-                <input type="text" name="studentSearch" class="w-full p-2 border rounded" placeholder="π.χ. 20221001 ή Νίκος Παπαδόπουλος" required>
+                <input id="studentSearch" type="text" class="w-full p-2 border rounded"
+                       placeholder="π.χ. 20221001 ή Νίκος Παπαδόπουλος" autocomplete="off">
+                <input id="studentId" name="studentId" type="hidden" required>
+
+                <!-- dropdown αποτελεσμάτων -->
+                <div id="studentDropdown"
+                     class="absolute mt-1 w-full bg-white border rounded shadow z-10 hidden"></div>
             </div>
 
             <!-- Επιλογή Θέματος -->
             <div>
                 <label class="block mb-1 font-medium">Επιλογή Διαθέσιμου Θέματος:</label>
-                <select name="topicId" class="w-full p-2 border rounded" required>
+                <select id="topicSelect" name="topicId" class="w-full p-2 border rounded" required>
                     <option value="">-- Επιλέξτε Θέμα --</option>
-                    <option value="1">Ανάπτυξη πλατφόρμας web για ΔΕ</option>
-                    <option value="2">Μηχανική Μάθηση στην Εκπαίδευση</option>
-                    <option value="3">Ανάλυση Δεδομένων σε Python</option>
+                    <!-- γεμίζει με JS από /didaskon/api/anathesi/topics -->
                 </select>
             </div>
 
@@ -43,21 +51,107 @@
     <div class="bg-white p-6 rounded-2xl shadow">
         <h2 class="text-xl font-semibold mb-4">📋 Προσωρινές Αναθέσεις</h2>
 
-        <!-- Παράδειγμα προσωρινής ανάθεσης -->
-        <div class="border p-4 rounded mb-4 bg-gray-50 flex justify-between items-center">
-            <div>
-                <h3 class="font-bold">ΑΜ: 20221001 - Νίκος Παπαδόπουλος</h3>
-                <p class="text-gray-700">Θέμα: Ανάλυση Δεδομένων σε Python</p>
-                <p class="text-sm text-yellow-600">Κατάσταση: Προσωρινή ανάθεση (εν αναμονή αποδοχής τριμελούς)</p>
-            </div>
-            <button class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow text-sm">
-                ❌ Ακύρωση
-            </button>
+        <div th:if="${#lists.isEmpty(pendingAssignments)}" class="text-gray-600">
+            Δεν υπάρχουν προσωρινές αναθέσεις.
         </div>
 
-        <!-- Επανάληψη για κάθε προσωρινή ανάθεση -->
+        <div th:each="thesis : ${pendingAssignments}"
+             class="border p-4 rounded mb-4 bg-gray-50 flex justify-between items-center">
+            <div>
+                <h3 class="font-bold">
+                    ΑΜ: <span th:text="${thesis.student.am}">000000</span>
+                    —
+                    <span th:text="${thesis.student.fullName}">Όνομα Φοιτητή</span>
+                </h3>
+                <p class="text-gray-700">Θέμα: <span th:text="${thesis.topic.title}">Τίτλος</span></p>
+                <p class="text-sm text-yellow-600">
+                    Κατάσταση: Προσωρινή ανάθεση (εν αναμονή αποδοχής τριμελούς)
+                </p>
+            </div>
+
+            <form th:action="@{/didaskon/anathesi/delete}" method="post">
+                <input type="hidden" th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="thesisId" th:value="${thesis.id}">
+                <button class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow text-sm">
+                    ❌ Ακύρωση
+                </button>
+            </form>
+        </div>
     </div>
 </div>
+
+<script>
+    // --- helper για δημιουργία στοιχείου ---
+    function el(tag, className, text) {
+      const e = document.createElement(tag);
+      if (className) e.className = className;
+      if (text) e.textContent = text;
+      return e;
+    }
+
+    // Φόρτωση διαθέσιμων θεμάτων (του συνδεδεμένου καθηγητή)
+    async function loadTopics() {
+      const select = document.getElementById('topicSelect');
+      select.innerHTML = '<option value="">-- Επιλέξτε Θέμα --</option>';
+      try {
+        const res = await fetch('/didaskon/api/anathesi/topics', {headers: {'Accept': 'application/json'}});
+        const data = await res.json();
+        data.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.title;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Typeahead φοιτητή
+    let searchTimer = null;
+    const input = document.getElementById('studentSearch');
+    const dropdown = document.getElementById('studentDropdown');
+    const hiddenId = document.getElementById('studentId');
+
+    input.addEventListener('input', () => {
+      hiddenId.value = ''; // reset επιλογής όταν αλλάζει το search
+      const q = input.value.trim();
+      clearTimeout(searchTimer);
+      if (!q) { dropdown.classList.add('hidden'); dropdown.innerHTML=''; return; }
+      searchTimer = setTimeout(async () => {
+        try {
+          const res = await fetch('/didaskon/api/anathesi/students?q=' + encodeURIComponent(q),
+                  {headers: {'Accept': 'application/json'}});
+          const data = await res.json();
+          dropdown.innerHTML = '';
+          if (!data.length) { dropdown.classList.add('hidden'); return; }
+          data.forEach(s => {
+            const row = el('div', 'px-3 py-2 hover:bg-gray-100 cursor-pointer');
+            row.textContent = `${s.am} — ${s.fullName}`;
+            row.addEventListener('click', () => {
+              input.value = `${s.am} — ${s.fullName}`;
+              hiddenId.value = s.id;
+              dropdown.classList.add('hidden');
+            });
+            dropdown.appendChild(row);
+          });
+          dropdown.classList.remove('hidden');
+        } catch (e) {
+          console.error(e);
+        }
+      }, 200);
+    });
+
+    document.addEventListener('click', (ev) => {
+      if (!dropdown.contains(ev.target) && ev.target !== input) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // αρχική φόρτωση
+    loadTopics();
+</script>
 
 </body>
 </html>

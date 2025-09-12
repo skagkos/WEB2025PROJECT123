@@ -1,8 +1,8 @@
 package diplomatiki.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "thesis_grades")
@@ -21,62 +21,32 @@ public class ThesisGrade {
     @JoinColumn(name = "professor_id", nullable = false)
     private Professor professor;
 
-    @Column(name = "overall_grade", precision = 4, scale = 2)
+    @Column(name = "overall_grade", nullable = false, precision = 4, scale = 2)
     private BigDecimal overallGrade;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "details")
     private String details;
 
+    // ✅ Ταιριάζει με DATE στη ΒΔ
     @Column(name = "submitted_at")
     private LocalDate submittedAt;
 
-    // === Getters & Setters ===
+    // getters / setters
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public Integer getId() {
-        return id;
-    }
+    public Thesis getThesis() { return thesis; }
+    public void setThesis(Thesis thesis) { this.thesis = thesis; }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    public Professor getProfessor() { return professor; }
+    public void setProfessor(Professor professor) { this.professor = professor; }
 
-    public Thesis getThesis() {
-        return thesis;
-    }
+    public BigDecimal getOverallGrade() { return overallGrade; }
+    public void setOverallGrade(BigDecimal overallGrade) { this.overallGrade = overallGrade; }
 
-    public void setThesis(Thesis thesis) {
-        this.thesis = thesis;
-    }
+    public String getDetails() { return details; }
+    public void setDetails(String details) { this.details = details; }
 
-    public Professor getProfessor() {
-        return professor;
-    }
-
-    public void setProfessor(Professor professor) {
-        this.professor = professor;
-    }
-
-    public BigDecimal getOverallGrade() {
-        return overallGrade;
-    }
-
-    public void setOverallGrade(BigDecimal overallGrade) {
-        this.overallGrade = overallGrade;
-    }
-
-    public String getDetails() {
-        return details;
-    }
-
-    public void setDetails(String details) {
-        this.details = details;
-    }
-
-    public LocalDate getSubmittedAt() {
-        return submittedAt;
-    }
-
-    public void setSubmittedAt(LocalDate submittedAt) {
-        this.submittedAt = submittedAt;
-    }
+    public LocalDate getSubmittedAt() { return submittedAt; }
+    public void setSubmittedAt(LocalDate submittedAt) { this.submittedAt = submittedAt; }
 }

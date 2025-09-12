@@ -1,3 +1,4 @@
+<!-- src/main/resources/templates/gramateia/gramateia_provoli_de.html -->
 <!DOCTYPE html>
 <html lang="el" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -8,27 +9,46 @@
 </head>
 <body class="bg-gray-100 p-6 font-sans">
 <div class="max-w-6xl mx-auto">
-    <h1 class="text-2xl font-bold mb-6">📄 Προβολή Διπλωματικών Εργασιών</h1>
+    <h1 class="text-3xl font-bold mb-2">📄 Προβολή Διπλωματικών Εργασιών</h1>
+    <p class="text-sm text-gray-600 mb-6">
+        Προβάλλονται καταστάσεις:
+        <span th:text="${#strings.arrayJoin(statusesShown, ', ')}"></span>.
+    </p>
 
-    <div class="bg-white rounded-2xl shadow p-5 mb-4 border border-gray-200">
-        <h2 class="text-lg font-semibold mb-2">Θέμα: Ανάλυση Δεδομένων με Python</h2>
-        <p class="text-sm text-gray-700 mb-1">Φοιτητής: Άννα Λεμονιά (ΑΜ: 20204567)</p>
-        <p class="text-sm text-gray-600 mb-1">Κατάσταση: Ενεργή</p>
-        <p class="text-sm text-gray-600 mb-1">Μέλη Τριμελούς: Καθ. Ι. Παπαδόπουλος, Δρ. Ν. Σαμαράς</p>
-        <p class="text-sm text-gray-500">Ημέρες από ανάθεση: 45</p>
+    <div th:if="${#lists.isEmpty(theses)}" class="rounded-xl bg-white p-6 border shadow">
+        Δεν βρέθηκαν εγγραφές.
     </div>
 
-    <!-- Άλλη Κάρτα -->
-    <div class="bg-white rounded-2xl shadow p-5 mb-4 border border-gray-200">
-        <h2 class="text-lg font-semibold mb-2">Θέμα: Σχεδίαση UI για Εκπαιδευτική Πλατφόρμα</h2>
-        <p class="text-sm text-gray-700 mb-1">Φοιτητής: Μάριος Χρηστίδης (ΑΜ: 20203321)</p>
-        <p class="text-sm text-gray-600 mb-1">Κατάσταση: Υπό Εξέταση</p>
-        <p class="text-sm text-gray-600 mb-1">Μέλη Τριμελούς: Καθ. Ε. Τζανής, Δρ. Σ. Ρούσσου</p>
-        <p class="text-sm text-gray-500">Ημέρες από ανάθεση: 60</p>
+    <div th:each="t : ${theses}" class="bg-white rounded-2xl shadow p-5 mb-4 border border-gray-200">
+        <h2 class="text-lg font-semibold mb-2">
+            <a th:href="@{'/gramateia/de/' + ${t.id}}" class="text-blue-700 hover:underline"
+               th:text="${'Θέμα: ' + (t.topic != null ? t.topic.title : '—')}">Θέμα</a>
+        </h2>
+
+        <p class="text-sm text-gray-700 mb-1">
+            <span class="font-medium">Φοιτητής:</span>
+            <span th:text="${t.student != null ? t.student.fullName : '—'}">—</span>
+            <span th:if="${t.student != null and t.student.am != null}"
+                  th:text="${'(ΑΜ: ' + t.student.am + ')'}"></span>
+        </p>
+
+        <p class="text-sm text-gray-600 mb-1">
+            <span class="font-medium">Κατάσταση:</span>
+            <span th:text="${t.status}">—</span>
+        </p>
+
+        <p class="text-sm text-gray-600 mb-1">
+            <span class="font-medium">Μέλη Τριμελούς:</span>
+            <span th:text="${committeeNames[t.id]}">—</span>
+        </p>
+
+        <p class="text-sm text-gray-500">
+            <span class="font-medium">Ημέρες από ανάθεση:</span>
+            <span th:text="${daysSince[t.id] != null ? daysSince[t.id] : '—'}">—</span>
+        </p>
     </div>
 
-    <!-- Επιστροφή -->
-    <a href="grammateia_main.html" class="inline-block mt-6 text-blue-600">🔙 Επιστροφή στην αρχική</a>
+    <a th:href="@{/gramateia}" class="inline-block mt-6 text-blue-600 hover:underline">🔙 Επιστροφή στην αρχική</a>
 </div>
 </body>
 </html>

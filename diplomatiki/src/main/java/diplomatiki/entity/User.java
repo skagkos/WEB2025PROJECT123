@@ -15,7 +15,7 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
-    private Long id;
+    private Integer id; // INT στη ΒΔ
 
     @NotBlank
     @Size(max = 100)
@@ -31,12 +31,10 @@ public class User {
     @Column(nullable = false)
     private String email;
 
-    @NotBlank
-    @Size(max = 100)
+    @NotBlank @Size(max = 100)
     private String firstName;
 
-    @NotBlank
-    @Size(max = 100)
+    @NotBlank @Size(max = 100)
     private String lastName;
 
     @Size(max = 300)
@@ -48,103 +46,39 @@ public class User {
     @Size(max = 30)
     private String landlinePhone;
 
+    @Enumerated(EnumType.STRING) // ταιριάζει με ENUM('student','professor','secretary')
     @Column(nullable = false)
     private Role role;
 
-    // === Getters & Setters ===
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public Role getRole() {
-        return role;
-    }
-
-    public void setRole(Role role) {
-        this.role = role;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getMobilePhone() {
-        return mobilePhone;
-    }
-
-    public void setMobilePhone(String mobilePhone) {
-        this.mobilePhone = mobilePhone;
-    }
-
-    public String getLandlinePhone() {
-        return landlinePhone;
-    }
-
-    public void setLandlinePhone(String landlinePhone) {
-        this.landlinePhone = landlinePhone;
-    }
+    // Getters / Setters
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public Role getRole() { return role; }
+    public void setRole(Role role) { this.role = role; }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+    public String getMobilePhone() { return mobilePhone; }
+    public void setMobilePhone(String mobilePhone) { this.mobilePhone = mobilePhone; }
+    public String getLandlinePhone() { return landlinePhone; }
+    public void setLandlinePhone(String landlinePhone) { this.landlinePhone = landlinePhone; }
 
     @Transient
     public String getFullName() {
-        String fn = (firstName != null ? firstName.trim() : "");
-        String ln = (lastName != null ? lastName.trim() : "");
-        if (!fn.isEmpty() && !ln.isEmpty()) {
-            return fn + " " + ln;
-        } else if (!fn.isEmpty()) {
-            return fn;
-        } else if (!ln.isEmpty()) {
-            return ln;
-        } else {
-            return username;
-        }
+        String fn = firstName != null ? firstName.trim() : "";
+        String ln = lastName  != null ? lastName.trim()  : "";
+        if (!fn.isEmpty() && !ln.isEmpty()) return fn + " " + ln;
+        if (!fn.isEmpty()) return fn;
+        if (!ln.isEmpty()) return ln;
+        return username;
     }
 }

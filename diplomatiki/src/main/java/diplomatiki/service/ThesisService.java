@@ -5,7 +5,10 @@ import diplomatiki.Repositories.ThesisGradeRepository;
 import diplomatiki.Repositories.ThesisNoteRepository;
 import diplomatiki.Repositories.ThesisRepository;
 import diplomatiki.Repositories.UserRepository;
-import diplomatiki.entity.*;
+import diplomatiki.entity.Professor;
+import diplomatiki.entity.Thesis;
+import diplomatiki.entity.ThesisGrade;
+import diplomatiki.entity.ThesisNote;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -57,7 +60,7 @@ public class ThesisService {
         note.setThesis(thesis);
         note.setProfessor(professor);
         note.setNoteText(noteText);
-        note.setCreatedAt(LocalDate.now());
+        note.setCreatedAt(LocalDate.now()); // ✔ LocalDate για DATE column
 
         thesisNoteRepository.save(note);
     }
@@ -65,7 +68,8 @@ public class ThesisService {
     public void cancelAssignment(Integer thesisId, String reason) {
         Thesis thesis = thesisRepository.findById(thesisId)
                 .orElseThrow(() -> new RuntimeException("Thesis not found"));
-        thesis.setStatus("Ακυρώθηκε: " + reason);
+
+        thesis.setStatus("canceled");
         thesisRepository.save(thesis);
     }
 
@@ -76,6 +80,10 @@ public class ThesisService {
         Professor professor = professorRepository.findById(professorId)
                 .orElseThrow(() -> new RuntimeException("Professor not found"));
 
+        if (grade == null || grade < 0.0 || grade > 10.0) {
+            throw new IllegalArgumentException("Ο βαθμός πρέπει να είναι μεταξύ 0 και 10");
+        }
+
         BigDecimal roundedGrade = BigDecimal.valueOf(grade).setScale(2, RoundingMode.HALF_UP);
 
         ThesisGrade gradeEntry = new ThesisGrade();
@@ -83,7 +91,7 @@ public class ThesisService {
         gradeEntry.setProfessor(professor);
         gradeEntry.setOverallGrade(roundedGrade);
         gradeEntry.setDetails(details);
-        gradeEntry.setSubmittedAt(LocalDate.now());
+        gradeEntry.setSubmittedAt(LocalDate.now()); // ✔ LocalDate για DATE column
 
         thesisGradeRepository.save(gradeEntry);
     }

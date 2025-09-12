@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="el" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Λεπτομέρειες ΔΕ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <a th:href="@{/gramateia/epilogi}" class="link-primary">← Επιστροφή στην επιλογή</a>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h1 class="h4" th:text="${thesis.topic != null ? thesis.topic.title : '—'}">Τίτλος</h1>
+            <p class="mb-1">
+                <span class="text-muted">Περιγραφή:</span>
+                <span th:text="${thesis.topic != null && thesis.topic.summary != null ? thesis.topic.summary : '—'}">—</span>
+            </p>
+            <p class="mb-1">
+                <span class="text-muted">Φοιτητής:</span>
+                <span th:text="${thesis.student != null ? thesis.student.fullName : '—'}">—</span>
+                <span th:if="${thesis.student != null and thesis.student.am != null}"
+                      th:text="${'(ΑΜ: ' + thesis.student.am + ')'}"></span>
+            </p>
+            <p class="mb-1">
+                <span class="text-muted">Κατάσταση:</span>
+                <span class="badge"
+                      th:classappend="${thesis.status=='Ενεργή'} ? ' bg-primary' :
+                              (${thesis.status=='Υπό Εξέταση'} ? ' bg-warning text-dark' :
+                              (${thesis.status=='Περατωμένη'} ? ' bg-success' : ' bg-danger'))"
+                      th:text="${thesis.status}">Κατάσταση</span>
+            </p>
+            <p class="mb-1">
+                <span class="text-muted">Ημ/νία Ανάθεσης:</span>
+                <span th:text="${thesis.assignmentDate != null ? thesis.assignmentDate : '—'}">—</span>
+            </p>
+            <p class="mb-3">
+                <span class="text-muted">Ημέρες από ανάθεση:</span>
+                <span th:text="${daysSince != null ? daysSince : '—'}">—</span>
+            </p>
+
+            <div class="mb-2">
+                <span class="text-muted">Μέλη Τριμελούς:</span>
+                <ul class="mb-0" th:if="${!#lists.isEmpty(committee)}">
+                    <li th:each="n : ${committee}" th:text="${n}"></li>
+                </ul>
+                <span th:if="${#lists.isEmpty(committee)}"> —</span>
+            </div>
+
+            <p class="mb-0" th:if="${thesis.topic != null && thesis.topic.descriptionPdfPath != null}">
+                <span class="text-muted">Αρχείο περιγραφής:</span>
+                <span th:text="${thesis.topic.descriptionPdfPath}"></span>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

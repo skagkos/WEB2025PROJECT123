@@ -41,24 +41,40 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider authProvider)
             throws Exception {
+
         http
                 .authenticationProvider(authProvider)
                 .authorizeHttpRequests(auth -> auth
+                        // Public resources
                         .requestMatchers(
-                                "/", "/login", "/resources/**", "/static/**", "/css/**", "/js/**")
-                        .permitAll()
-                        .requestMatchers("/foithths/**").hasRole("STUDENT")
-                        .requestMatchers("/didaskon/**").hasRole("PROFESSOR")
-                        .requestMatchers("/gramateia/**").hasRole("SECRETARY")
-                        .anyRequest().authenticated())
+                                "/", "/login", "/error",
+                                "/resources/**", "/static/**",
+                                "/css/**", "/js/**", "/images/**",
+                                "/webjars/**", "/favicon.ico",
+                                "/pdfs/**"                  // serve PDFs χωρίς auth
+                        ).permitAll()
+
+                        // Areas by role (LOWERCASE because your authorities are ROLE_professor etc.)
+                        .requestMatchers("/foithths/**").hasRole("student")
+                        .requestMatchers("/didaskon/**").hasRole("professor")
+                        .requestMatchers("/gramateia/**").hasRole("secretary")
+
+                        // Anything else needs auth
+                        .anyRequest().authenticated()
+                )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/redirect", true)
-                        .permitAll())
+                        .defaultSuccessUrl("/redirect", true)   // πάντα μετά το login στο redirect controller
+                        .permitAll()
+                )
                 .logout(logout -> logout
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
-                        .permitAll())
-                .csrf().disable();
+                        .permitAll()
+                )
+                // Αν δεν έχεις ανάγκη CSRF για APIs ή για απλά demo, αφήνουμε off.
+                // Αν θέλεις on, βγάλ' το disable και φρόντισε για CSRF token στα forms.
+                .csrf(csrf -> csrf.disable());
 
         return http.build();
     }

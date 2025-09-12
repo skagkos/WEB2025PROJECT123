@@ -1,6 +1,8 @@
+// src/main/java/diplomatiki/entity/Thesis.java
 package diplomatiki.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -35,69 +37,67 @@ public class Thesis {
     @Column(name = "repository_link")
     private String repositoryLink;
 
-    // === Getters & Setters ===
+    @Column(name = "grade", precision = 4, scale = 2)
+    private BigDecimal grade;
 
-    public Integer getId() {
-        return id;
-    }
+    @Column(name = "completion_date")
+    private LocalDate completionDate;
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    // --- Πεδία ακύρωσης ανάθεσης ---
+    @Column(name = "cancel_gs_number")
+    private Integer cancelGsNumber;
 
-    public ThesisTopic getTopic() {
-        return topic;
-    }
+    @Column(name = "cancel_gs_year")
+    private Integer cancelGsYear;
 
-    public void setTopic(ThesisTopic topic) {
-        this.topic = topic;
-    }
+    // ΠΡΟΣΟΧΗ: ταιριάζει με το column στη ΒΔ (cancellation_reason)
+    @Column(name = "cancellation_reason", length = 1024)
+    private String cancelReason;
 
-    public Student getStudent() {
-        return student;
-    }
+    @Column(name = "cancellation_date")
+    private LocalDate cancellationDate;
 
-    public void setStudent(Student student) {
-        this.student = student;
-    }
+    // ===== Getters / Setters =====
 
-    public String getStatus() {
-        return status;
-    }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    public ThesisTopic getTopic() { return topic; }
+    public void setTopic(ThesisTopic topic) { this.topic = topic; }
 
-    public LocalDate getAssignmentDate() {
-        return assignmentDate;
-    }
+    public Student getStudent() { return student; }
+    public void setStudent(Student student) { this.student = student; }
 
-    public void setAssignmentDate(LocalDate assignmentDate) {
-        this.assignmentDate = assignmentDate;
-    }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
-    public String getGsProtocolNumber() {
-        return gsProtocolNumber;
-    }
+    public LocalDate getAssignmentDate() { return assignmentDate; }
+    public void setAssignmentDate(LocalDate assignmentDate) { this.assignmentDate = assignmentDate; }
 
-    public void setGsProtocolNumber(String gsProtocolNumber) {
-        this.gsProtocolNumber = gsProtocolNumber;
-    }
+    public String getGsProtocolNumber() { return gsProtocolNumber; }
+    public void setGsProtocolNumber(String gsProtocolNumber) { this.gsProtocolNumber = gsProtocolNumber; }
 
-    public Integer getGsProtocolYear() {
-        return gsProtocolYear;
-    }
+    public Integer getGsProtocolYear() { return gsProtocolYear; }
+    public void setGsProtocolYear(Integer gsProtocolYear) { this.gsProtocolYear = gsProtocolYear; }
 
-    public void setGsProtocolYear(Integer gsProtocolYear) {
-        this.gsProtocolYear = gsProtocolYear;
-    }
+    public String getRepositoryLink() { return repositoryLink; }
+    public void setRepositoryLink(String repositoryLink) { this.repositoryLink = repositoryLink; }
 
-    public String getRepositoryLink() {
-        return repositoryLink;
-    }
+    public BigDecimal getGrade() { return grade; }
+    public void setGrade(BigDecimal grade) { this.grade = grade; }
 
-    public void setRepositoryLink(String repositoryLink) {
-        this.repositoryLink = repositoryLink;
-    }
+    public LocalDate getCompletionDate() { return completionDate; }
+    public void setCompletionDate(LocalDate completionDate) { this.completionDate = completionDate; }
+
+    public Integer getCancelGsNumber() { return cancelGsNumber; }
+    public void setCancelGsNumber(Integer cancelGsNumber) { this.cancelGsNumber = cancelGsNumber; }
+
+    public Integer getCancelGsYear() { return cancelGsYear; }
+    public void setCancelGsYear(Integer cancelGsYear) { this.cancelGsYear = cancelGsYear; }
+
+    public String getCancelReason() { return cancelReason; }
+    public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
+
+    public LocalDate getCancellationDate() { return cancellationDate; }
+    public void setCancellationDate(LocalDate cancellationDate) { this.cancellationDate = cancellationDate; }
 }

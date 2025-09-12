@@ -1,7 +1,7 @@
 /*
  * package diplomatiki.Controllers;
  * 
- * import diplomatiki.models.ThesisTopic;
+ * import diplomatiki.models.ThesisTopic.java;
  * import diplomatiki.Repositories.ThesisTopicRepository;
  * import org.springframework.beans.factory.annotation.Autowired;
  * import org.springframework.stereotype.Controller;
@@ -18,7 +18,7 @@
  * 
  * @GetMapping("/didaskon/themata")
  * public String showTopics(Model model) {
- * List<ThesisTopic> topics = topicRepo.findAll();
+ * List<ThesisTopic.java> topics = topicRepo.findAll();
  * model.addAttribute("topics", topics);
  * return "didaskon/themata";
  * }

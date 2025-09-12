@@ -23,31 +23,31 @@ public class HomeController {
     //     return "didaskon/themata";
     // }
 
-    // ❌ Κάνε comment ή σβήσε το προβληματικό mapping
     // @GetMapping("/didaskon/anathesi")
     // public String anathesi() {
     //     return "didaskon/anathesi";
     // }
 
-//    @GetMapping("/didaskon/lista_diplwmatikon")
-//    public String listaDiplwmatikon() {
-//        return "didaskon/lista_diplwmatikon";
+    // @GetMapping("/didaskon/lista_diplwmatikon")
+    // public String listaDiplwmatikon() {
+    //     return "didaskon/lista_diplwmatikon";
+    // }
+
+    // @GetMapping("/didaskon/proskliseis")
+    // public String proskliseis() {
+    //     return "didaskon/proskliseis";
+    // }
+
+    // ❌ ΣΧΟΛΙΑΣΜΕΝΟ: για να μην υπάρχει διπλό mapping με DidaskonController#statistika
+    // @GetMapping("/didaskon/statistika")
+    // public String statistika() {
+    //     return "didaskon/statistika";
+    // }
+
+//    @GetMapping("/didaskon/diacheirisi")
+//    public String diacheirisi() {
+//        return "didaskon/diacheirisi";
 //    }
-
-//    @GetMapping("/didaskon/proskliseis")
-//    public String proskliseis() {
-//        return "didaskon/proskliseis";
-//    }
-
-    @GetMapping("/didaskon/statistika")
-    public String statistika() {
-        return "didaskon/statistika";
-    }
-
-    @GetMapping("/didaskon/diacheirisi")
-    public String diacheirisi() {
-        return "didaskon/diacheirisi";
-    }
 
     @GetMapping("/foithths")
     public String foithths() {

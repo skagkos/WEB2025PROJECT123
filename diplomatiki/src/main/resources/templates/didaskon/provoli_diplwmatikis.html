@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="el" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Προβολή Διπλωματικής</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 p-6 font-sans">
+<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow p-6 space-y-4">
+    <a th:href="@{/didaskon/lista_diplwmatikon}" class="text-sm text-blue-600 underline">← Πίσω στη λίστα</a>
+
+    <h1 class="text-2xl font-bold" th:text="${thesis.topic != null ? thesis.topic.title : 'Διπλωματική'}">Τίτλος</h1>
+
+    <div class="grid md:grid-cols-2 gap-4">
+        <div>
+            <div class="text-gray-600 text-sm">Φοιτητής</div>
+            <div th:text="${thesis.student != null ? thesis.student.fullName : '—'}">—</div>
+        </div>
+        <div>
+            <div class="text-gray-600 text-sm">Κατάσταση</div>
+            <div th:text="${thesis.status}">status</div>
+        </div>
+        <div>
+            <div class="text-gray-600 text-sm">Ημ/νία Ανάθεσης</div>
+            <div th:text="${thesis.assignmentDate != null ? thesis.assignmentDate : '—'}">—</div>
+        </div>
+        <div>
+            <div class="text-gray-600 text-sm">Σύνδεσμος Αποθετηρίου</div>
+            <a th:if="${thesis.repositoryLink}" th:href="${thesis.repositoryLink}"
+               class="text-blue-600 underline" target="_blank" rel="noopener">Άνοιγμα</a>
+            <span th:if="${thesis.repositoryLink == null}" class="text-gray-500">—</span>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <div class="text-gray-600 text-sm mb-1">Σύνοψη Θέματος</div>
+        <div class="whitespace-pre-line" th:text="${thesis.topic != null ? thesis.topic.summary : ''}"></div>
+    </div>
+
+    <div class="mt-4">
+        <div class="text-gray-600 text-sm mb-1">Τριμελής Επιτροπή (προσκλήσεις)</div>
+        <ul class="list-disc ml-5">
+            <li th:each="cm : ${committee}">
+                <span th:text="${cm.professor != null ? cm.professor.fullName : '—'}"></span>
+                —
+                <span th:text="${cm.role}"></span>
+                <span class="text-sm text-gray-600"
+                      th:text="${cm.accepted == null ? '(εκκρεμεί)' : (cm.accepted ? '(αποδεκτή)' : '(απορρίφθηκε)')}"></span>
+            </li>
+            <li th:if="${#lists.isEmpty(committee)}" class="text-gray-500">Καμία καταχώριση.</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

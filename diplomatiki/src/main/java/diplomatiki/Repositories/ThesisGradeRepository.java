@@ -1,10 +1,14 @@
 package diplomatiki.Repositories;
 
 import diplomatiki.entity.ThesisGrade;
+import diplomatiki.entity.Professor;
+import diplomatiki.entity.Thesis;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-@Repository
+import java.util.List;
+import java.util.Optional;
+
 public interface ThesisGradeRepository extends JpaRepository<ThesisGrade, Integer> {
-    // Αν χρειαστείς βαθμούς ανά thesis/professor, μπορείς να προσθέσεις methods εδώ
+    List<ThesisGrade> findByThesisOrderBySubmittedAtAsc(Thesis thesis);
+    Optional<ThesisGrade> findByThesisAndProfessor(Thesis thesis, Professor professor);
 }
