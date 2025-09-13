@@ -1,4 +1,3 @@
-// src/main/java/diplomatiki/Controllers/DidaskonController.java
 package diplomatiki.Controllers;
 
 import diplomatiki.Repositories.*;
@@ -19,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -271,9 +271,9 @@ public class DidaskonController {
         }
 
         ThesisTopic topic = topicOpt.get();
-        if (topic.getProfessor() == null ||
-                !Objects.equals(topic.getProfessor().getId(), profOpt.get().getId()) ||
-                Boolean.TRUE.equals(topic.getAssigned())) {
+        if (topic.getProfessor() == null
+                || !Objects.equals(topic.getProfessor().getId(), profOpt.get().getId())
+                || topic.isAssigned()) { // ✅ FIX: boolean getter
             return "redirect:/didaskon/anathesi?error=forbidden";
         }
 

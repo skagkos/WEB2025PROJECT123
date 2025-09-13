@@ -6,10 +6,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "users", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "username"),
-        @UniqueConstraint(columnNames = "email")
-})
+@Table(
+        name = "users",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = "username"),
+                @UniqueConstraint(columnNames = "email")
+        }
+)
 public class User {
 
     @Id
@@ -31,10 +34,12 @@ public class User {
     @Column(nullable = false)
     private String email;
 
-    @NotBlank @Size(max = 100)
+    @NotBlank
+    @Size(max = 100)
     private String firstName;
 
-    @NotBlank @Size(max = 100)
+    @NotBlank
+    @Size(max = 100)
     private String lastName;
 
     @Size(max = 300)
@@ -46,29 +51,38 @@ public class User {
     @Size(max = 30)
     private String landlinePhone;
 
-    @Enumerated(EnumType.STRING) // ταιριάζει με ENUM('student','professor','secretary')
+    @Enumerated(EnumType.STRING) // αποθηκεύεται ως 'student','professor','secretary'
     @Column(nullable = false)
     private Role role;
 
-    // Getters / Setters
+    // === Getters & Setters ===
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
+
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
+
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
+
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
+
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+
     public String getMobilePhone() { return mobilePhone; }
     public void setMobilePhone(String mobilePhone) { this.mobilePhone = mobilePhone; }
+
     public String getLandlinePhone() { return landlinePhone; }
     public void setLandlinePhone(String landlinePhone) { this.landlinePhone = landlinePhone; }
 
@@ -81,4 +95,15 @@ public class User {
         if (!ln.isEmpty()) return ln;
         return username;
     }
+
+    // === equals & hashCode (με βάση το id) ===
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof User)) return false;
+        User other = (User) o;
+        return id != null && id.equals(other.id);
+    }
+    @Override
+    public int hashCode() { return 31; }
 }

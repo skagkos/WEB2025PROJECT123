@@ -11,19 +11,26 @@ import java.util.List;
 
 public interface CommitteeMemberRepository extends JpaRepository<CommitteeMember, Integer> {
 
-    // Εκκρεμείς & λίστες
+    // Εκκρεμείς προσκλήσεις για καθηγητή
     List<CommitteeMember> findByProfessorAndAcceptedIsNull(Professor professor);
     List<CommitteeMember> findByProfessorAndAcceptedIsNullOrderByInvitationDateDesc(Professor professor);
+
+    // Εκκρεμείς για επιβλέποντα (μέσω thesis.topic.professor)
     List<CommitteeMember> findByThesis_Topic_ProfessorAndAcceptedIsNull(Professor professor);
     List<CommitteeMember> findByThesis_Topic_ProfessorAndAcceptedIsNullOrderByInvitationDateDesc(Professor professor);
 
-    // Όλες για συγκεκριμένη διπλωματική
+    // Όλα τα μέλη επιτροπής μιας διπλωματικής
     List<CommitteeMember> findByThesis(Thesis thesis);
     List<CommitteeMember> findByThesisOrderByInvitationDateAsc(Thesis thesis);
 
     // Helpers
     List<CommitteeMember> findByProfessorAndAcceptedTrue(Professor professor);
 
+    boolean existsByThesisAndProfessorAndAcceptedTrue(Thesis thesis, Professor professor);
+
+    void deleteByThesis(Thesis thesis);
+
+    // JPQL helpers
     @Query("""
            select count(distinct cm.thesis.id)
            from CommitteeMember cm
@@ -37,8 +44,4 @@ public interface CommitteeMemberRepository extends JpaRepository<CommitteeMember
            where cm.professor = :prof and cm.accepted = true
            """)
     List<Integer> distinctThesisIdsWhereProfessorAccepted(@Param("prof") Professor prof);
-
-    boolean existsByThesisAndProfessorAndAcceptedTrue(Thesis thesis, Professor professor);
-
-    void deleteByThesis(Thesis thesis);
 }

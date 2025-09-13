@@ -10,6 +10,7 @@ import diplomatiki.entity.Thesis;
 import diplomatiki.entity.ThesisGrade;
 import diplomatiki.entity.ThesisNote;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -49,6 +50,7 @@ public class ThesisService {
                 .flatMap(professorRepository::findByUser);
     }
 
+    @Transactional
     public void saveNote(Integer thesisId, Integer professorId, String noteText) {
         Thesis thesis = thesisRepository.findById(thesisId)
                 .orElseThrow(() -> new RuntimeException("Thesis not found"));
@@ -56,23 +58,42 @@ public class ThesisService {
         Professor professor = professorRepository.findById(professorId)
                 .orElseThrow(() -> new RuntimeException("Professor not found"));
 
+        // Προληπτική κανονικοποίηση: trim & κόψιμο στα 300 chars (όριο στη ΒΔ)
+        String normalizedText = noteText == null ? "" : noteText.trim();
+        if (normalizedText.length() > 300) {
+            normalizedText = normalizedText.substring(0, 300);
+        }
+        if (normalizedText.isEmpty()) {
+            throw new IllegalArgumentException("Το κείμενο της σημείωσης δεν μπορεί να είναι κενό");
+        }
+
         ThesisNote note = new ThesisNote();
         note.setThesis(thesis);
         note.setProfessor(professor);
-        note.setNoteText(noteText);
-        note.setCreatedAt(LocalDate.now()); // ✔ LocalDate για DATE column
+        note.setNoteText(normalizedText);
+        note.setCreatedAt(LocalDate.now()); // DATE column
 
         thesisNoteRepository.save(note);
     }
 
+    @Transactional
     public void cancelAssignment(Integer thesisId, String reason) {
         Thesis thesis = thesisRepository.findById(thesisId)
                 .orElseThrow(() -> new RuntimeException("Thesis not found"));
 
+        // Κανονικοποιημένο status + ενημέρωση πεδίων ακύρωσης (από τη merged Thesis)
         thesis.setStatus("canceled");
+        thesis.setCancelReason(reason);
+        thesis.setCancellationDate(LocalDate.now());
+
+        // Προαιρετικά θα μπορούσες να καθαρίσεις completion/grade αν είχαν οριστεί
+        // thesis.setCompletionDate(null);
+        // thesis.setGrade(null);
+
         thesisRepository.save(thesis);
     }
 
+    @Transactional
     public void submitGrade(Integer thesisId, Integer professorId, Double grade, String details) {
         Thesis thesis = thesisRepository.findById(thesisId)
                 .orElseThrow(() -> new RuntimeException("Thesis not found"));
@@ -91,7 +112,7 @@ public class ThesisService {
         gradeEntry.setProfessor(professor);
         gradeEntry.setOverallGrade(roundedGrade);
         gradeEntry.setDetails(details);
-        gradeEntry.setSubmittedAt(LocalDate.now()); // ✔ LocalDate για DATE column
+        gradeEntry.setSubmittedAt(LocalDate.now()); // DATE column
 
         thesisGradeRepository.save(gradeEntry);
     }

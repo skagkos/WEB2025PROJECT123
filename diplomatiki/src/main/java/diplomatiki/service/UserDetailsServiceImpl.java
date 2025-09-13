@@ -22,8 +22,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Ο χρήστης δεν βρέθηκε: " + username));
 
-        String roleName = (user.getRole() != null) ? user.getRole().name() : "USER";
-        String authority = "ROLE_" + roleName; // π.χ. ROLE_PROFESSOR
+        // Βεβαιωνόμαστε ότι ο ρόλος θα είναι πάντα κεφαλαίος (π.χ. STUDENT -> ROLE_STUDENT)
+        String roleName = (user.getRole() != null) ? user.getRole().name().toUpperCase() : "USER";
+        String authority = "ROLE_" + roleName;
 
         SimpleGrantedAuthority grantedAuthority = new SimpleGrantedAuthority(authority);
 

@@ -1,3 +1,5 @@
+package diplomatiki.Controllers;
+
 import diplomatiki.entity.Student;
 import diplomatiki.entity.Thesis;
 import diplomatiki.entity.ThesisGrade;
@@ -43,38 +45,35 @@ public class StudentController {
         this.thesisPresentationRepository = thesisPresentationRepository;
     }
 
-    // Αρχική φοιτητή -> redirect στη σελίδα διαχείρισης
     @GetMapping("/foithths/foithths")
     public String studentHome() {
         return "foithths/foithths";
     }
 
-    // Σελίδα διαχείρισης διπλωματικής
     @GetMapping("/foithths/foititis_diplomatiki")
     public String diplomatikiPage(@AuthenticationPrincipal UserDetails principal, Model model) {
         if (principal != null) {
-            userRepository.findByUsername(principal.getUsername())
-                    .ifPresent(user -> studentRepository.findByUser_Id(user.getId())
-                            .ifPresent(student -> thesisRepository
-                                    .findTopByStudent_StudentIdOrderByAssignmentDateDesc(student.getStudentId())
+            userRepository.findByUsername(principal.getUsername()).ifPresent(user ->
+                    studentRepository.findByUser_Id(user.getId()).ifPresent(student ->
+                            thesisRepository
+                                    // ⚠️ χρειάζεται το derived query με Student_Id (δες σημείωση παρακάτω)
+                                    .findTopByStudent_IdOrderByAssignmentDateDesc(student.getId())
                                     .ifPresent(thesis -> {
                                         model.addAttribute("thesis", thesis);
                                         thesisPresentationRepository
                                                 .findFirstByThesis_IdOrderByPresentationDateDesc(thesis.getId())
                                                 .ifPresent(p -> model.addAttribute("presentation", p));
-                                    })));
+                                    })
+                    )
+            );
         }
         return "foithths/foititis_diplomatiki";
     }
 
-    // Προβολή περατωμένης (ή της πιο πρόσφατης) για τον τρέχοντα φοιτητή
     @GetMapping("/foithths/foititis_peratomeni")
     public String peratomeniForCurrentStudent(@AuthenticationPrincipal UserDetails principal, Model model) {
+        if (principal == null) return "redirect:/login";
 
-        if (principal == null)
-            return "redirect:/login";
-
-        // 1) User
         User user = userRepository.findByUsername(principal.getUsername()).orElse(null);
         if (user == null) {
             model.addAttribute("thesis", null);
@@ -82,7 +81,6 @@ public class StudentController {
             return "foithths/foititis_peratomeni";
         }
 
-        // 2) Student
         Student student = studentRepository.findByUser_Id(user.getId()).orElse(null);
         if (student == null) {
             model.addAttribute("thesis", null);
@@ -90,14 +88,14 @@ public class StudentController {
             return "foithths/foititis_peratomeni";
         }
 
-        Integer sid = student.getStudentId();
+        Integer sid = student.getId(); // ✅
 
-        // 3) Διπλωματική
         Optional<Thesis> completed = thesisRepository
-                .findTopByStudent_StudentIdAndStatusOrderByAssignmentDateDesc(sid, "completed");
+                // ⚠️ χρειάζεται method με Student_Id
+                .findTopByStudent_IdAndStatusOrderByAssignmentDateDesc(sid, "completed");
 
         Thesis thesis = completed.orElseGet(
-                () -> thesisRepository.findTopByStudent_StudentIdOrderByAssignmentDateDesc(sid).orElse(null));
+                () -> thesisRepository.findTopByStudent_IdOrderByAssignmentDateDesc(sid).orElse(null));
 
         if (thesis == null) {
             model.addAttribute("thesis", null);
@@ -110,10 +108,10 @@ public class StudentController {
                     "Η διπλωματική δεν είναι ακόμη 'completed' (τρέχουσα κατάσταση: " + thesis.getStatus() + ").");
         }
 
-        // 4) Βαθμός επιβλέποντα
+        // Βαθμός επιβλέποντα
         Integer supervisorId = null;
         if (thesis.getTopic() != null && thesis.getTopic().getProfessor() != null) {
-            supervisorId = thesis.getTopic().getProfessor().getId().intValue();
+            supervisorId = thesis.getTopic().getProfessor().getId(); // ✅ Integer ήδη
         }
 
         if (supervisorId != null) {
@@ -128,7 +126,6 @@ public class StudentController {
         return "foithths/foititis_peratomeni";
     }
 
-    // Προβολή θεμάτων
     @GetMapping("/foithths/foititis_provoli_thematon")
     public String provoliThematonPage(Model model) {
         List<Thesis> topics = thesisRepository.findByStatus("pending");
@@ -136,7 +133,6 @@ public class StudentController {
         return "foithths/foititis_provoli_thematon";
     }
 
-    // Αποθήκευση στοιχείων παρουσίασης / αποθετηρίου
     @PostMapping("/student/thesis/manage")
     public String manageThesis(
             @AuthenticationPrincipal UserDetails principal,
@@ -164,27 +160,40 @@ public class StudentController {
             return "foithths/foititis_diplomatiki";
         }
 
-        Thesis thesis = thesisRepository.findTopByStudent_StudentIdOrderByAssignmentDateDesc(student.getStudentId())
+        Thesis thesis = thesisRepository
+                // ⚠️ method με Student_Id
+                .findTopByStudent_IdOrderByAssignmentDateDesc(student.getId())
                 .orElse(null);
         if (thesis == null) {
             model.addAttribute("error", "Δεν βρέθηκε διπλωματική για τον φοιτητή.");
             return "foithths/foititis_diplomatiki";
         }
 
-        // Ενημέρωση αποθετηρίου
+        // Repository link
         if (repositoryLink != null && !repositoryLink.isBlank()) {
             thesis.setRepositoryLink(repositoryLink);
             thesisRepository.save(thesis);
         }
 
-        // Αν έχει συμπληρωθεί παρουσίαση -> αποθήκευση νέας εγγραφής
-        if (presentationDate != null && presentationType != null && !presentationType.isBlank()
+        // Παρουσίαση (όλα τα απαιτούμενα πεδία)
+        if (presentationDate != null
+                && presentationType != null && !presentationType.isBlank()
                 && locationOrLink != null && !locationOrLink.isBlank()) {
 
             ThesisPresentation presentation = new ThesisPresentation();
             presentation.setThesis(thesis);
             presentation.setPresentationDate(presentationDate);
-            presentation.setPresentationType(presentationType);
+
+            // ✅ Μετατροπή String -> enum (case-insensitive, in_person | online)
+            try {
+                ThesisPresentation.Type type = ThesisPresentation.Type.valueOf(presentationType.trim().toLowerCase());
+                presentation.setPresentationType(type);
+            } catch (IllegalArgumentException ex) {
+                model.addAttribute("error", "Μη έγκυρος τύπος παρουσίασης. Επιτρέπονται: in_person, online.");
+                model.addAttribute("thesis", thesis);
+                return "foithths/foititis_diplomatiki";
+            }
+
             presentation.setLocationOrLink(locationOrLink);
             presentation.setAnnouncementText(announcementText);
 
@@ -194,7 +203,6 @@ public class StudentController {
 
         model.addAttribute("success", "Τα στοιχεία αποθηκεύτηκαν με επιτυχία!");
         model.addAttribute("thesis", thesis);
-
         return "foithths/foititis_diplomatiki";
     }
 }

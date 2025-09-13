@@ -2,8 +2,6 @@ package diplomatiki.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "thesis_presentation")
@@ -14,28 +12,31 @@ public class ThesisPresentation {
     @Column(name = "presentation_id")
     private Integer id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "thesis_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "thesis_id",
+            nullable = false,
+            foreignKey = @ForeignKey(name = "fk_presentation_thesis")
+    )
     private Thesis thesis;
 
     @Column(name = "presentation_date", nullable = false)
-    private LocalDateTime presentationDate; // MySQL: DATETIME
+    private LocalDateTime presentationDate;
 
-    // Ταιριάζει στο MySQL ENUM('in_person','online')
-    @Column(
-            name = "presentation_type",
-            nullable = false,
-            columnDefinition = "enum('in_person','online')"
-    )
-    @JdbcTypeCode(SqlTypes.CHAR)
-    private String presentationType; // "in_person" ή "online"
+    public enum Type {
+        in_person,
+        online
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "presentation_type", nullable = false, length = 20)
+    private Type presentationType;
 
     @Column(name = "location_or_link", nullable = false, length = 255)
     private String locationOrLink;
 
-    // ✅ Ταιριάζει με MySQL TEXT
-    @Column(name = "announcement_text", columnDefinition = "text")
-    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    // ❗ Αφαίρεση @Lob για να μην περιμένει CLOB/tinytext — ταιριάζει με TEXT/LONGVARCHAR
+    @Column(name = "announcement_text", length = 4000)
     private String announcementText;
 
     // -------- Getters / Setters --------
@@ -48,12 +49,24 @@ public class ThesisPresentation {
     public LocalDateTime getPresentationDate() { return presentationDate; }
     public void setPresentationDate(LocalDateTime presentationDate) { this.presentationDate = presentationDate; }
 
-    public String getPresentationType() { return presentationType; }
-    public void setPresentationType(String presentationType) { this.presentationType = presentationType; }
+    public Type getPresentationType() { return presentationType; }
+    public void setPresentationType(Type presentationType) { this.presentationType = presentationType; }
 
     public String getLocationOrLink() { return locationOrLink; }
     public void setLocationOrLink(String locationOrLink) { this.locationOrLink = locationOrLink; }
 
     public String getAnnouncementText() { return announcementText; }
     public void setAnnouncementText(String announcementText) { this.announcementText = announcementText; }
+
+    // equals & hashCode
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ThesisPresentation)) return false;
+        ThesisPresentation other = (ThesisPresentation) o;
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() { return 31; }
 }

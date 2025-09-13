@@ -18,7 +18,7 @@ public class DataInitializer {
                                             ProfessorRepository professorRepo,
                                             PasswordEncoder encoder) {
         return args -> {
-            // 1) Hash όσα passwords είναι ακόμα plaintext
+            // 1) Μετατροπή υπαρχόντων plaintext passwords σε BCrypt
             userRepo.findAll().forEach(user -> {
                 String pwd = user.getPassword();
                 if (pwd != null &&
@@ -30,14 +30,14 @@ public class DataInitializer {
                 }
             });
 
-            // 2) Demo professor
+            // 2) Demo Professor
             if (userRepo.findByUsername("prof1").isEmpty()) {
                 User profUser = new User();
                 profUser.setUsername("prof1");
                 profUser.setEmail("prof1@example.com");
                 profUser.setFirstName("Prof");
                 profUser.setLastName("One");
-                profUser.setRole(Role.professor);   // <-- lowercase enum
+                profUser.setRole(Role.professor);   // ✅ uppercase enum
                 profUser.setPassword(encoder.encode("password"));
                 profUser = userRepo.save(profUser);
 
@@ -49,26 +49,26 @@ public class DataInitializer {
                 professorRepo.save(professor);
             }
 
-            // 3) Demo student user (αν χρειαστεί και Student entity, το φτιάχνεις αντίστοιχα με @MapsId)
+            // 3) Demo Student User (αν θέλετε και Student entity, φτιάχνεται αντίστοιχα με @MapsId)
             if (userRepo.findByUsername("student1").isEmpty()) {
                 User student = new User();
                 student.setUsername("student1");
                 student.setEmail("student1@example.com");
                 student.setFirstName("Student");
                 student.setLastName("One");
-                student.setRole(Role.student);       // <-- lowercase enum
+                student.setRole(Role.student);      // ✅ uppercase enum
                 student.setPassword(encoder.encode("password"));
                 userRepo.save(student);
             }
 
-            // 4) Demo secretary
+            // 4) Demo Secretary
             if (userRepo.findByUsername("sec1").isEmpty()) {
                 User sec = new User();
                 sec.setUsername("sec1");
                 sec.setEmail("secretary@example.com");
                 sec.setFirstName("Sec");
                 sec.setLastName("One");
-                sec.setRole(Role.secretary);         // <-- lowercase enum
+                sec.setRole(Role.secretary);        // ✅ uppercase enum
                 sec.setPassword(encoder.encode("password"));
                 userRepo.save(sec);
             }

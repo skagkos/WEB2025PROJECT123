@@ -20,11 +20,13 @@ public class SecurityConfig {
         this.userDetailsService = userDetailsService;
     }
 
+    // BCrypt (ταιριάζει με το seeding και το migration των passwords)
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Χρησιμοποιούμε ρητά DaoAuthenticationProvider με το δικό μας UserDetailsService
     @Bean
     public DaoAuthenticationProvider authenticationProvider(PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -33,6 +35,7 @@ public class SecurityConfig {
         return provider;
     }
 
+    // Αν το χρειάζεσαι για manual authentication (π.χ. σε services)
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
@@ -42,39 +45,31 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider authProvider)
             throws Exception {
 
-        http
-                .authenticationProvider(authProvider)
-                .authorizeHttpRequests(auth -> auth
-                        // Public resources
-                        .requestMatchers(
-                                "/", "/login", "/error",
-                                "/resources/**", "/static/**",
-                                "/css/**", "/js/**", "/images/**",
-                                "/webjars/**", "/favicon.ico",
-                                "/pdfs/**"                  // serve PDFs χωρίς auth
-                        ).permitAll()
+        http.authenticationProvider(authProvider);
 
-                        // Areas by role (LOWERCASE because your authorities are ROLE_professor etc.)
-                        .requestMatchers("/foithths/**").hasRole("student")
-                        .requestMatchers("/didaskon/**").hasRole("professor")
-                        .requestMatchers("/gramateia/**").hasRole("secretary")
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/login",
+                        "/resources/**", "/static/**", "/css/**", "/js/**", "/images/**", "/webjars/**")
+                .permitAll()
+                .requestMatchers("/foithths/**").hasRole("STUDENT")
+                .requestMatchers("/didaskon/**").hasRole("PROFESSOR")
+                .requestMatchers("/gramateia/**").hasRole("SECRETARY")
+                .anyRequest().authenticated()
+        );
 
-                        // Anything else needs auth
-                        .anyRequest().authenticated()
-                )
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/redirect", true)   // πάντα μετά το login στο redirect controller
-                        .permitAll()
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout")
-                        .permitAll()
-                )
-                // Αν δεν έχεις ανάγκη CSRF για APIs ή για απλά demo, αφήνουμε off.
-                // Αν θέλεις on, βγάλ' το disable και φρόντισε για CSRF token στα forms.
-                .csrf(csrf -> csrf.disable());
+        http.formLogin(form -> form
+                .loginPage("/login")
+                .defaultSuccessUrl("/redirect", true)
+                .permitAll()
+        );
+
+        http.logout(logout -> logout
+                .logoutSuccessUrl("/login?logout")
+                .permitAll()
+        );
+
+        // Αν δεν έχεις endpoints που απαιτούν CSRF (μόνο τυπικές φόρμες login), μπορεις να το κρατήσεις απενεργοποιημένο
+        http.csrf(csrf -> csrf.disable());
 
         return http.build();
     }
